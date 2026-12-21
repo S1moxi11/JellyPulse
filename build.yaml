@@ -1,0 +1,21 @@
+---
+# Plugin metadata (jprm-compatible). The GitHub workflow reads it to build the release zip and manifest.json.
+name: "JellyPulse"
+guid: "d1cfc0ec-acd6-4669-a251-e952d7ddce4c"
+version: "1.0.0.0"
+targetAbi: "12.2.0.0"
+framework: "net10.0"
+owner: "S1moxi11"
+category: "General"
+overview: "Unified \"For You\" page (movies + shows) with Like / SuperLike / Dislike for every user."
+description: >
+  JellyPulse adds a personalised "For You" page to Jellyfin Web, mixing movies and shows,
+  with zero-friction Like / SuperLike / Dislike buttons (cards, detail pages, "..." menu, end of playback).
+  Recommendations are computed on the server from likes, native favorites and watch history,
+  for every user automatically, without virtual libraries. Optional Jellyseerr / Overseerr
+  integration adds titles that are not on the server yet, with a one-click Request button.
+artifacts:
+  - "JellyPulse.dll"
+changelog: >
+  First release: For You page, Like / SuperLike / Dislike, favorites sync, Seerr discovery and requests,
+  admin page with weights, Seerr test and self-check.

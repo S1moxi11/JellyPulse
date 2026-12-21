@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JellyPulse</title>
+</head>
+<body>
+<div id="JellyPulseConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button,emby-select,emby-checkbox"
+     data-controller="__plugin/JellyPulseConfigJs">
+    <div data-role="content">
+        <div class="content-primary">
+            <style>
+                #JellyPulseConfigPage .jp-cfg-section { margin: 2em 0 1em; }
+                #JellyPulseConfigPage .jp-cfg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14em, 1fr)); gap: 0 1.5em; }
+                #JellyPulseConfigPage .jp-cfg-actions { display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; }
+                #JellyPulseConfigPage .jp-cfg-result { margin-top: 0.8em; padding: 0.8em 1em; border-radius: 0.4em; background: rgba(127,127,127,0.12); white-space: pre-wrap; font-family: monospace; font-size: 0.9em; }
+                #JellyPulseConfigPage .jp-ok { color: #46d369; }
+                #JellyPulseConfigPage .jp-ko { color: #ff6b6b; }
+                #JellyPulseConfigPage .jp-warn { color: #fbbf24; }
+                #JellyPulseConfigPage details summary { cursor: pointer; margin: 1em 0; font-weight: 600; }
+            </style>
+
+            <form id="JellyPulseConfigForm">
+                <div class="verticalSection">
+                    <h2 class="sectionTitle">JellyPulse</h2>
+                    <p>Unified <b>For You</b> page (movies + shows) and Like / SuperLike / Dislike for every user.
+                        No library, no per-user setup: new users get it automatically.</p>
+                </div>
+
+                <!-- ============ Weights ============ -->
+                <div class="verticalSection jp-cfg-section">
+                    <h3 class="sectionTitle">Algorithm weights</h3>
+                    <div class="jp-cfg-grid">
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" step="0.1" id="SuperLikeWeight" label="SuperLike (j'adore)">
+                            <div class="fieldDescription">Default 3.0</div>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" step="0.1" id="LikeWeight" label="Like (j'aime) — also native favorites">
+                            <div class="fieldDescription">Default 1.5</div>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" step="0.1" id="WatchHistoryWeight" label="Watch history">
+                            <div class="fieldDescription">Default 1.0 — watched movies / shows</div>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" step="0.1" id="DislikeWeight" label="Dislike (negative)">
+                            <div class="fieldDescription">Default −1.0. The title is always hidden; this only penalises similar titles.</div>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="number" min="1" id="WatchHistoryHalfLifeDays" label="History half-life (days)">
+                            <div class="fieldDescription">A view this old counts half. Default 180.</div>
+                        </div>
+                    </div>
+
+                    <details>
+                        <summary>Advanced: what makes two titles similar</summary>
+                        <div class="jp-cfg-grid">
+                            <div class="inputContainer"><input is="emby-input" type="number" step="0.1" min="0" id="GenreWeight" label="Genres"></div>
+                            <div class="inputContainer"><input is="emby-input" type="number" step="0.1" min="0" id="TagWeight" label="Tags / keywords"></div>
+                            <div class="inputContainer"><input is="emby-input" type="number" step="0.1" min="0" id="DirectorWeight" label="Directors"></div>
+                            <div class="inputContainer"><input is="emby-input" type="number" step="0.1" min="0" id="WriterWeight" label="Writers / creators"></div>
+                            <div class="inputContainer"><input is="emby-input" type="number" step="0.1" min="0" id="ActorWeight" label="Main cast"></div>
+                            <div class="inputContainer"><input is="emby-input" type="number" step="0.1" min="0" id="StudioWeight" label="Studios / networks"></div>
+                            <div class="inputContainer"><input is="emby-input" type="number" min="0" max="30" id="MaxActorsPerItem" label="Actors per title"></div>
+                            <div class="inputContainer"><input is="emby-input" type="number" step="0.05" min="0" max="1" id="QualityBlend" label="Community rating share (0-1)"></div>
+                            <div class="inputContainer"><input is="emby-input" type="number" step="0.05" min="0" max="1" id="ExplorationFactor" label="Reshuffle randomness (0-1)"></div>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- ============ Behaviour ============ -->
+                <div class="verticalSection jp-cfg-section">
+                    <h3 class="sectionTitle">Behaviour</h3>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="SyncFavoritesAsLikes"><span>Count native favorites (♥) as Like</span></label>
+                        <div class="fieldDescription checkboxFieldDescription">Lets Android TV, Apple TV, Roku, mobile… users feed their taste with the heart button.</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="ExcludeStartedSeries"><span>Hide shows the user already started</span></label>
+                    </div>
+                    <div class="jp-cfg-grid">
+                        <div class="inputContainer"><input is="emby-input" type="number" min="5" max="100" id="RecommendedCount" label="Items in “Recommended for you”"></div>
+                        <div class="inputContainer"><input is="emby-input" type="number" min="0" max="5" id="BecauseYouLovedRows" label="“Because you loved…” rows"></div>
+                        <div class="inputContainer"><input is="emby-input" type="number" min="3" max="50" id="BecauseYouLovedCount" label="Items per “Because…” row"></div>
+                        <div class="inputContainer"><input is="emby-input" type="number" min="1" id="CacheDurationMinutes" label="Cache duration (minutes)"></div>
+                    </div>
+                    <div class="fieldDescription">Recommendations are recomputed lazily after every Like/Dislike/favorite/watch, when the cache expires,
+                        and every night by the scheduled task <i>Refresh "For You" recommendations</i>.</div>
+                </div>
+
+                <!-- ============ Web client ============ -->
+                <div class="verticalSection jp-cfg-section">
+                    <h3 class="sectionTitle">Web client</h3>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="EnableScriptInjection"><span>Inject the JellyPulse script into Jellyfin Web</span></label>
+                        <div class="fieldDescription checkboxFieldDescription">Done in memory when index.html is served: no file of jellyfin-web is modified.
+                            Coexists with Jellyfin Enhanced / JavaScript Injector.</div>
+                    </div>
+                    <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="ShowDetailButtons"><span>Like buttons on detail pages</span></label></div>
+                    <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="ShowContextMenuEntries"><span>Like entries in the “…” menu</span></label></div>
+                    <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="ShowEndOfPlaybackPrompt"><span>Ask for a rating after a movie / episode ends</span></label></div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="text" id="NavigationLabel" label="Navigation label (empty = “For You” / “Pour vous”)">
+                    </div>
+                </div>
+
+                <!-- ============ Seerr ============ -->
+                <div class="verticalSection jp-cfg-section">
+                    <h3 class="sectionTitle">Seerr (Jellyseerr / Overseerr) — optional</h3>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="url" id="SeerrUrl" label="Seerr URL" placeholder="http://jellyseerr:5055">
+                        <div class="fieldDescription">Address reachable <b>from the Jellyfin server</b>. Leave empty for 100 % local recommendations.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="password" id="SeerrApiKey" label="Seerr API key" autocomplete="off">
+                        <div class="fieldDescription">Seerr → Settings → General → API Key. Kept on the server, never sent to browsers.</div>
+                    </div>
+                    <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="SeerrAllowRequests"><span>Allow every user to request (otherwise admins only)</span></label></div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label><input is="emby-checkbox" type="checkbox" id="SeerrRequestAsUser"><span>Create requests as the matching Seerr user</span></label>
+                        <div class="fieldDescription checkboxFieldDescription">Matched by Jellyfin user id, then user name, so Seerr quotas and auto-approval apply. Otherwise the API key owner requests.</div>
+                    </div>
+                    <div class="inputContainer"><input is="emby-input" type="number" min="5" max="60" id="SeerrDiscoverCount" label="Titles in the “To discover” row"></div>
+                    <div class="jp-cfg-actions">
+                        <button is="emby-button" type="button" id="jpTestSeerr" class="raised button-alt"><span>Test Seerr connection</span></button>
+                    </div>
+                    <div id="jpSeerrResult" class="jp-cfg-result" hidden></div>
+                </div>
+
+                <!-- ============ Diagnostics ============ -->
+                <div class="verticalSection jp-cfg-section">
+                    <h3 class="sectionTitle">Diagnostics</h3>
+                    <div class="jp-cfg-actions">
+                        <button is="emby-button" type="button" id="jpSelfCheck" class="raised button-alt"><span>Run self-check</span></button>
+                        <button is="emby-button" type="button" id="jpClearCache" class="raised button-alt"><span>Clear caches</span></button>
+                        <a is="emby-linkbutton" class="raised button-alt" href="#/jellypulse"><span>Open For You</span></a>
+                    </div>
+                    <div id="jpDiagResult" class="jp-cfg-result" hidden></div>
+                </div>
+
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

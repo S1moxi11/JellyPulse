@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "d1cfc0ec-acd6-4669-a251-e952d7ddce4c",
+    "name": "JellyPulse",
+    "description": "JellyPulse adds a personalised \"For You\" page to Jellyfin Web, mixing movies and shows, with zero-friction Like / SuperLike / Dislike buttons. Recommendations are computed on the server for every user automatically, without virtual libraries. Optional Jellyseerr / Overseerr integration adds titles that are not on the server yet, with a one-click Request button.",
+    "overview": "Unified \"For You\" page (movies + shows) with Like / SuperLike / Dislike for every user.",
+    "owner": "S1moxi11",
+    "category": "General",
+    "imageUrl": "",
+    "versions": []
+  }
+]

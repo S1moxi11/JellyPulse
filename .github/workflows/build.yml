@@ -1,0 +1,96 @@
+name: Build & Release
+
+# - Every push / pull request: build + unit tests, the plugin zip is attached to the run as an artifact.
+# - A tag "vX.Y.Z" (e.g. v1.0.0): GitHub Release with jellypulse_X.Y.Z.0.zip, then manifest.json is updated on main,
+#   so Jellyfin (Dashboard → Plugins → Repositories) sees the new version.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['manifest.json', '**.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      checksum: ${{ steps.package.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Compute version
+        id: version
+        run: |
+          TAG=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then TAG="$GITHUB_REF_NAME"; fi
+          echo "version=$(python3 scripts/release.py version --tag "$TAG")" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: dotnet test JellyPulse.sln -c Release
+
+      - name: Publish plugin
+        run: >
+          dotnet publish JellyPulse/JellyPulse.csproj -c Release -o publish
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:AssemblyVersion=${{ steps.version.outputs.version }}
+          -p:FileVersion=${{ steps.version.outputs.version }}
+
+      - name: Package zip
+        id: package
+        run: |
+          MD5=$(python3 scripts/release.py package --version "${{ steps.version.outputs.version }}" --publish-dir publish --out dist)
+          echo "checksum=$MD5" >> "$GITHUB_OUTPUT"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellypulse_${{ steps.version.outputs.version }}
+          path: dist/*.zip
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: jellypulse_${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/jellypulse_${{ needs.build.outputs.version }}.zip
+          generate_release_notes: true
+
+      - name: Update manifest.json on main
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          CHECKSUM: ${{ needs.build.outputs.checksum }}
+        run: |
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/jellypulse_${VERSION}.zip"
+          python3 scripts/release.py manifest --version "$VERSION" --checksum "$CHECKSUM" --url "$URL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "manifest: JellyPulse $VERSION" || echo "manifest unchanged"
+          git push origin HEAD:main
